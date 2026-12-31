@@ -48,7 +48,9 @@ button:disabled{opacity:.45;cursor:default}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:440px;width:100%;box-shadow:0 12px 32px rgba(15,23,42,.12);max-height:92vh;overflow-y:auto}
 
 /* Subject Lobby */
-.subj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.subj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:10px}
+.subj-group{margin-top:22px}
+.subj-group-title{font-size:16px;font-weight:700;color:var(--accent);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px}
 .subj-card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:16px;padding:18px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,border-color .15s}
 .subj-card:hover{transform:translateY(-2px);border-color:var(--accent)}
 .subj-card.soon{opacity:.65;border-style:dashed;cursor:default}
@@ -242,7 +244,7 @@ mark.hl{background:var(--hl-bg);color:var(--hl-ink);font-weight:700;padding:0 3p
     <h1>選擇刷題科目</h1>
     <div class="sub">作答紀錄、收藏、「想問老師」清單與筆記皆自動同步至雲端；點擊右上角名字可修改名稱或密碼。</div>
     <div id="lobbyMsg" class="card hidden"></div>
-    <div class="subj-grid" id="subjGrid"></div>
+    <div id="subjGrid"></div>
   </div>
 
   <!-- Subject Home -->
@@ -605,9 +607,16 @@ let currentImgFile = null;
 let isOpeningSubject = false;
 
 function renderLobby(){
-  const grid = $('subjGrid');
-  grid.innerHTML = '';
+  const container = $('subjGrid');
+  container.innerHTML = '';
+  const groups = [];
+  const byGroup = new Map();
   subjects.forEach(s=>{
+    const g = s.group || '全部科目';
+    if(!byGroup.has(g)){ byGroup.set(g, []); groups.push(g); }
+    byGroup.get(g).push(s);
+  });
+  const makeCard = s=>{
     const card = document.createElement('div');
     card.className = 'subj-card' + (s.status === 'coming_soon' ? ' soon' : '');
     card.style.borderTopColor = s.color || 'var(--accent)';
@@ -619,7 +628,27 @@ function renderLobby(){
     if(s.status === 'active'){
       card.onclick = ()=>openSubject(s, card);
     }
-    grid.appendChild(card);
+    return card;
+  };
+  if(groups.length === 1 && groups[0] === '全部科目'){
+    const grid = document.createElement('div');
+    grid.className = 'subj-grid';
+    subjects.forEach(s=>grid.appendChild(makeCard(s)));
+    container.appendChild(grid);
+    return;
+  }
+  groups.forEach(g=>{
+    const sec = document.createElement('div');
+    sec.className = 'subj-group';
+    const h = document.createElement('div');
+    h.className = 'subj-group-title';
+    h.textContent = g;
+    const grid = document.createElement('div');
+    grid.className = 'subj-grid';
+    byGroup.get(g).forEach(s=>grid.appendChild(makeCard(s)));
+    sec.appendChild(h);
+    sec.appendChild(grid);
+    container.appendChild(sec);
   });
 }
 
@@ -788,7 +817,7 @@ function renderHome(){
       ${info.habit ? `
       <div class="habit-wrap">
         <button class="habit-toggle" type="button">${isOpen ? '▾ 收合重點提醒' : '▸ 查看單元重點與提醒'}</button>
-        <div class="habit-body ${isOpen ? '' : 'hidden'}">${esc(info.habit)}</div>
+        <div class="habit-body ${isOpen ? '' : 'hidden'}">${formatRich(info.habit)}</div>
       </div>` : ''}
     `;
     row.querySelector('input').addEventListener('change', e=>{
@@ -804,6 +833,7 @@ function renderHome(){
     }
     list.appendChild(row);
   });
+  renderMathIn(list);
 
   const mbox = $('modes');
   mbox.innerHTML = '';
@@ -1249,7 +1279,7 @@ $('loginForm').onsubmit = async e=>{
   }
   $('loginErr').textContent = '';
   $('loginSubmitBtn').disabled = true;
-  const { error } = await sb.auth.signInWithPassword({
+  const { data, error } = await sb.auth.signInWithPassword({
     email: $('loginEmail').value.trim(),
     password: $('loginPass').value
   });
@@ -1266,11 +1296,10 @@ $('loginForm').onsubmit = async e=>{
   }else{
     loginFailCount = 0;
     loginLockUntil = 0;
-    try{
-      const now = String(Date.now());
-      localStorage.setItem('eureka_login_at', now);
-      localStorage.setItem('eureka_last_act', now);
-    }catch(e){}
+    if(data?.user) currentUser = data.user;
+    else if(data?.session?.user) currentUser = data.session.user;
+    markSessionActivity(true);
+    handleAuthRoute();
   }
 };
 

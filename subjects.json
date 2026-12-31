@@ -6,7 +6,8 @@
     "description": "收錄 4 個單元（共 642 題）",
     "color": "#2b7bba",
     "file": "phy_all.json",
-    "status": "active"
+    "status": "active",
+    "group": "⚡ 物理區"
   },
   {
     "id": "phy_e5",
@@ -15,7 +16,8 @@
     "description": "收錄 4 個單元（共 525 題）",
     "color": "#1d6fa5",
     "file": "phy_e5.json",
-    "status": "active"
+    "status": "active",
+    "group": "⚡ 物理區"
   },
   {
     "id": "chem_e4",
@@ -24,7 +26,8 @@
     "description": "收錄 1 個單元（共 216 題）",
     "color": "#7c4d9e",
     "file": "chem_e4.json",
-    "status": "active"
+    "status": "active",
+    "group": "🧪 化學區"
   },
   {
     "id": "chem_e5",
@@ -33,7 +36,8 @@
     "description": "收錄 1 個單元（共 196 題）",
     "color": "#6b3fa0",
     "file": "chem_e5.json",
-    "status": "active"
+    "status": "active",
+    "group": "🧪 化學區"
   },
   {
     "id": "bio_all",
@@ -42,6 +46,7 @@
     "description": "收錄 3 個單元（共 743 題）",
     "color": "#1d6b5b",
     "file": "bio_all.json",
-    "status": "active"
+    "status": "active",
+    "group": "🧬 生物區"
   }
 ]
