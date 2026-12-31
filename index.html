@@ -621,7 +621,7 @@ async function initLobby(){
 const SUBJECT_CACHE = {};
 const IMG_CACHE = {};
 const IMG_PROMISES = {};
-let currentImgFile = null;
+let currentImgFiles = [];
 let isOpeningSubject = false;
 
 function renderLobby(){
@@ -677,29 +677,33 @@ function attachImagesFromMap(questions, imgMap){
     if(entry){
       if(entry.imgs) q.imgs = entry.imgs;
       if(entry.explImgs) q.explImgs = entry.explImgs;
+      if(entry.optImgs) q.optImgs = entry.optImgs;
     }
   });
 }
 
-function ensureImagesLoaded(imgFile, questions){
-  if(!imgFile) return Promise.resolve();
-  if(IMG_CACHE[imgFile]){
-    attachImagesFromMap(questions, IMG_CACHE[imgFile]);
-    return Promise.resolve();
-  }
-  if(!IMG_PROMISES[imgFile]){
-    IMG_PROMISES[imgFile] = fetch(imgFile)
-      .then(r=>r.json())
-      .then(map=>{
-        IMG_CACHE[imgFile] = map;
-        attachImagesFromMap(questions, map);
-      })
-      .catch(e=>{
-        console.warn('圖片檔載入失敗:', e);
-        delete IMG_PROMISES[imgFile];
-      });
-  }
-  return IMG_PROMISES[imgFile].then(()=>attachImagesFromMap(questions, IMG_CACHE[imgFile]));
+function ensureImagesLoaded(imgFiles, questions){
+  const files = Array.isArray(imgFiles) ? imgFiles.filter(Boolean) : (imgFiles ? [imgFiles] : []);
+  if(!files.length) return Promise.resolve();
+  return Promise.all(files.map(f=>{
+    if(IMG_CACHE[f]){
+      attachImagesFromMap(questions, IMG_CACHE[f]);
+      return Promise.resolve();
+    }
+    if(!IMG_PROMISES[f]){
+      IMG_PROMISES[f] = fetch(f)
+        .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(map=>{
+          IMG_CACHE[f] = map;
+          attachImagesFromMap(questions, map);
+        })
+        .catch(e=>{
+          console.warn('圖片檔載入失敗:', f, e);
+          delete IMG_PROMISES[f];
+        });
+    }
+    return IMG_PROMISES[f].then(()=>attachImagesFromMap(questions, IMG_CACHE[f]));
+  }));
 }
 
 async function fetchPayloadCached(subj){
@@ -725,9 +729,9 @@ async function openSubject(subj, cardEl){
 
     LECT = payload.lectures;
     BASE_BANK = payload.questions;
-    currentImgFile = payload.imgFile || null;
-    if(currentImgFile){
-      ensureImagesLoaded(currentImgFile, BASE_BANK);
+    currentImgFiles = Array.isArray(payload.imgFiles) ? payload.imgFiles : (payload.imgFile ? [payload.imgFile] : []);
+    if(currentImgFiles.length){
+      ensureImagesLoaded(currentImgFiles, BASE_BANK);
     }
 
     selectedLecs = new Set(Object.keys(LECT));
@@ -907,11 +911,30 @@ function updatePoolInfo(){
   $('start').disabled = pool.length === 0;
 }
 
+function shuffleWithGroups(arr){
+  const blocks = [];
+  const groupIdx = new Map();
+  arr.forEach(q=>{
+    if(q.groupId){
+      if(!groupIdx.has(q.groupId)){
+        groupIdx.set(q.groupId, blocks.length);
+        blocks.push([q]);
+      }else{
+        blocks[groupIdx.get(q.groupId)].push(q);
+      }
+    }else{
+      blocks.push([q]);
+    }
+  });
+  shuffleArr(blocks);
+  return blocks.flat();
+}
+
 function startRound(customList, forcedMode){
   let pool = customList ? [...customList] : getPool();
   if(!pool.length) return;
   const activeMode = forcedMode || mode;
-  if(!customList && activeMode === 'rnd') shuffleArr(pool);
+  if(!customList && activeMode === 'rnd') pool = shuffleWithGroups(pool);
   const limit = parseInt($('optN').value, 10);
   if(!customList && limit > 0 && pool.length > limit) pool = pool.slice(0, limit);
 
@@ -1039,10 +1062,10 @@ function renderQuestion(){
       im.onclick = ()=>openZoom(src);
       imgBox.appendChild(im);
     });
-  }else if(q.hasImg && currentImgFile && !IMG_CACHE[currentImgFile]){
+  }else if(q.hasImg && currentImgFiles.length && currentImgFiles.some(f=>!IMG_CACHE[f])){
     imgBox.classList.remove('hidden');
     imgBox.innerHTML = '<span class="sub">🖼️ 圖片載入中…</span>';
-    ensureImagesLoaded(currentImgFile, BASE_BANK).then(()=>{
+    ensureImagesLoaded(currentImgFiles, BASE_BANK).then(()=>{
       if(round[idx]?.id === q.id) renderQuestion();
     });
   }else{
@@ -1089,7 +1112,10 @@ function renderQuestion(){
         if(isCorrect) b.classList.add('ok');
         else if(isPicked) b.classList.add('bad');
       }
-      b.innerHTML = `<span class="k">${LETTERS[dispIdx]}</span><span>${esc(q.opts[origIdx])}</span><span class="orig">${st.order.some((v,i)=>v!==i) ? '原 '+LETTERS[origIdx] : ''}</span>`;
+      const optImgSrc = q.optImgs && q.optImgs[origIdx];
+      const optText = q.opts[origIdx] || '';
+      const imgHtml = optImgSrc ? (Array.isArray(optImgSrc) ? optImgSrc : [optImgSrc]).map(s=>`<img src="${s}" alt="選項圖" style="max-height:110px;max-width:100%;border-radius:6px;display:block;margin:${optText?'6px 0 0':'0'}">`).join('') : '';
+      b.innerHTML = `<span class="k">${LETTERS[dispIdx]}</span><span style="flex:1">${esc(optText)}${imgHtml}</span><span class="orig">${st.order.some((v,i)=>v!==i) ? '原 '+LETTERS[origIdx] : ''}</span>`;
       b.onclick = ()=>onOptionClick(dispIdx);
       b.oncontextmenu = e=>{ e.preventDefault(); toggleElim(dispIdx); };
 
