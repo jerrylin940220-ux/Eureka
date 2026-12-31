@@ -294,6 +294,7 @@ mark.hl{background:var(--hl-bg);color:var(--hl-ink);font-weight:700;padding:0 3p
         <label><input type="checkbox" id="optMcq" checked> 單選題</label>
         <label><input type="checkbox" id="optMulti" checked> 多選題</label>
         <label><input type="checkbox" id="optNum" checked> 填空題</label>
+        <label><input type="checkbox" id="optOpen" checked> 計算／問答</label>
         <label><input type="checkbox" id="optShuffle" checked> 打亂選項順序</label>
       </div>
       <div class="opts filter-group">
@@ -344,6 +345,17 @@ mark.hl{background:var(--hl-bg);color:var(--hl-ink);font-weight:700;padding:0 3p
       <div id="numBox" class="numbox hidden">
         <input type="text" id="numInput" inputmode="decimal" placeholder="輸入答案">
         <span id="numUnit" class="sub"></span>
+      </div>
+      <div id="openBox" class="hidden" style="margin-top:12px">
+        <textarea id="openInput" placeholder="（選填）可在這裡寫下計算過程或答案草稿，再點下方對答案..." style="width:100%;min-height:84px;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical"></textarea>
+        <div id="openRevealWrap" style="margin-top:10px">
+          <button type="button" class="primary" id="openRevealBtn">📖 對答案與看解析</button>
+        </div>
+        <div id="openSelfGrade" class="row hidden" style="margin-top:10px;gap:10px">
+          <span class="sub">請自評這題：</span>
+          <button type="button" id="openOkBtn" style="border-color:var(--ok);color:var(--ok);background:var(--ok-soft);font-weight:600">✓ 我寫對了</button>
+          <button type="button" id="openBadBtn" style="border-color:var(--bad);color:var(--bad);background:var(--bad-soft);font-weight:600">✗ 還不熟（加入錯題）</button>
+        </div>
       </div>
       <div id="multiHint" class="sub hidden">多選題：選好後按 Enter 或「送出」。</div>
       <div id="after" class="hidden">
@@ -851,6 +863,7 @@ function getPool(){
   const useMcq = $('optMcq').checked;
   const useMulti = $('optMulti').checked;
   const useNum = $('optNum').checked;
+  const useOpen = $('optOpen').checked;
   const useEasy = $('optDiffEasy').checked;
   const useMed = $('optDiffMed').checked;
   const useHard = $('optDiffHard').checked;
@@ -860,6 +873,7 @@ function getPool(){
     if(q.qtype === 'mcq' && !useMcq) return false;
     if(q.qtype === 'multi' && !useMulti) return false;
     if(q.qtype === 'num' && !useNum) return false;
+    if(q.qtype === 'open' && !useOpen) return false;
 
     const diff = q.difficulty || '中';
     if(diff === '易' && !useEasy) return false;
@@ -992,6 +1006,7 @@ function renderQuestion(){
   }
   if(q.qtype === 'multi') chips.push(`<span class="chip adapt">多選題</span>`);
   if(q.qtype === 'num') chips.push(`<span class="chip numq">填空題</span>`);
+  if(q.qtype === 'open') chips.push(`<span class="chip numq">計算／問答</span>`);
   $('qchips').innerHTML = chips.join('');
 
   $('stem').innerHTML = formatRich(q.stem);
@@ -1020,10 +1035,20 @@ function renderQuestion(){
 
   const obox = $('optsBox');
   const nbox = $('numBox');
+  const openBox = $('openBox');
   obox.innerHTML = '';
   $('multiHint').classList.toggle('hidden', q.qtype !== 'multi' || st.submitted || isExam);
 
-  if(q.qtype === 'num'){
+  if(q.qtype === 'open'){
+    obox.classList.add('hidden');
+    nbox.classList.add('hidden');
+    openBox.classList.remove('hidden');
+    $('openInput').value = st.openDraft || '';
+    $('openInput').disabled = st.submitted;
+    $('openRevealWrap').classList.toggle('hidden', !!(st.submitted || st.revealed || isExam));
+    $('openSelfGrade').classList.toggle('hidden', !(!st.submitted && st.revealed && !isExam));
+  }else if(q.qtype === 'num'){
+    openBox.classList.add('hidden');
     obox.classList.add('hidden');
     nbox.classList.remove('hidden');
     const inp = $('numInput');
@@ -1032,6 +1057,7 @@ function renderQuestion(){
     $('numUnit').textContent = q.unitLabel || '';
     if(!st.submitted) setTimeout(()=>inp.focus(), 30);
   }else{
+    openBox.classList.add('hidden');
     nbox.classList.add('hidden');
     obox.classList.remove('hidden');
     st.order.forEach((origIdx, dispIdx)=>{
@@ -1075,6 +1101,10 @@ function renderQuestion(){
     $('next').classList.remove('hidden');
     $('next').textContent = idx === round.length - 1 ? '完成本輪 →' : '下一題 →';
     renderAfter(q, st);
+  }else if(q.qtype === 'open' && st.revealed && !isExam){
+    $('submit').classList.add('hidden');
+    $('next').classList.add('hidden');
+    renderAfter(q, st);
   }else{
     $('after').classList.add('hidden');
     if(isExam){
@@ -1083,7 +1113,7 @@ function renderQuestion(){
       $('next').textContent = idx === round.length - 1 ? '最後一題（可交卷）' : '下一題 →';
     }else{
       $('next').classList.add('hidden');
-      $('submit').classList.toggle('hidden', q.qtype === 'mcq');
+      $('submit').classList.toggle('hidden', q.qtype === 'mcq' || q.qtype === 'open');
     }
   }
   renderNavGrid();
@@ -1116,7 +1146,9 @@ function onOptionClick(dispIdx){
 }
 
 function gradeState(q, st){
-  if(q.qtype === 'num'){
+  if(q.qtype === 'open'){
+    return !!st.ok;
+  }else if(q.qtype === 'num'){
     const raw = (st.numVal || '').trim();
     if(!raw) return false;
     const norm = raw.replace(/[%％\s]/g, '');
@@ -1164,20 +1196,24 @@ function finishExam(){
 function renderAfter(q, st){
   $('after').classList.remove('hidden');
   const v = $('verdict');
-  if(mode === 'study'){
+  if(mode === 'study' || (q.qtype === 'open' && !st.submitted)){
     v.className = 'verdict ok';
-    if(q.qtype === 'num') v.textContent = `📖 正確答案：${q.numAns[0]} ${q.unitLabel || ''}`;
+    if(q.qtype === 'open') v.innerHTML = `📖 參考答案：${formatRich(q.openAns || '（見下方解析）')}`;
+    else if(q.qtype === 'num') v.textContent = `📖 正確答案：${q.numAns[0]} ${q.unitLabel || ''}`;
     else{
       const ansLetters = st.order.map((origIdx, dispIdx)=> q.ans.includes(origIdx) ? LETTERS[dispIdx] : null).filter(Boolean).join('、');
       v.textContent = `📖 正確答案：${ansLetters}`;
     }
+    renderMathIn(v);
   }else{
     v.className = 'verdict ' + (st.ok ? 'ok' : 'bad');
-    if(q.qtype === 'num') v.textContent = st.ok ? '✓ 答對了！' : `✗ 答錯了，正確答案：${q.numAns[0]} ${q.unitLabel || ''}`;
+    if(q.qtype === 'open') v.innerHTML = (st.ok ? '✓ 已標記為寫對！參考答案：' : '✗ 已加入錯題複習！參考答案：') + formatRich(q.openAns || '（見下方解析）');
+    else if(q.qtype === 'num') v.textContent = st.ok ? '✓ 答對了！' : `✗ 答錯了，正確答案：${q.numAns[0]} ${q.unitLabel || ''}`;
     else{
       const correctDisp = st.order.map((origIdx, dispIdx)=> q.ans.includes(origIdx) ? LETTERS[dispIdx] : null).filter(Boolean).join('、');
       v.textContent = st.ok ? '✓ 答對了！' : `✗ 答錯了，正確答案：${correctDisp}`;
     }
+    renderMathIn(v);
   }
 
   const wrap = $('explWrap');
@@ -1423,7 +1459,7 @@ $('toggleHabits').onclick = ()=>{
   else Object.keys(LECT).forEach(k=>openHabits.add(k));
   renderHome();
 };
-['optMcq','optMulti','optNum','optDiffEasy','optDiffMed','optDiffHard'].forEach(id=>{ $(id).onchange = updatePoolInfo; });
+['optMcq','optMulti','optNum','optOpen','optDiffEasy','optDiffMed','optDiffHard'].forEach(id=>{ $(id).onchange = updatePoolInfo; });
 $('start').onclick = ()=>startRound();
 $('reset').onclick = ()=>{
   if(confirm('確定要清除本科的所有作答紀錄、收藏、待問老師清單與筆記嗎？')){
@@ -1479,6 +1515,27 @@ $('noteInput').addEventListener('input', e=>{
   if(val.trim()) store.notes[q.id] = val; else delete store.notes[q.id];
   saveStore();
 });
+$('openInput').addEventListener('input', e=>{
+  if(round[idx]) states[idx].openDraft = e.target.value;
+});
+$('openRevealBtn').onclick = ()=>{
+  if(!round[idx]) return;
+  states[idx].revealed = true;
+  renderQuestion();
+};
+function selfGradeOpen(isOk){
+  const q = round[idx];
+  const st = states[idx];
+  if(!q || st.submitted) return;
+  st.ok = isOk;
+  st.submitted = true;
+  store.done[q.id] = {ok: isOk};
+  if(isOk) delete store.wrong[q.id]; else store.wrong[q.id] = true;
+  saveStore();
+  renderQuestion();
+}
+$('openOkBtn').onclick = ()=>selfGradeOpen(true);
+$('openBadBtn').onclick = ()=>selfGradeOpen(false);
 $('numInput').addEventListener('input', e=>{
   if(mode === 'exam' && !examSubmitted){ states[idx].numVal = e.target.value; renderNavGrid(); }
 });

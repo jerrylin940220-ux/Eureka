@@ -3,50 +3,50 @@
     "id": "phy_all",
     "title": "物理（全）",
     "term": "115 學年度 · 高一物理",
-    "description": "收錄 4 個單元（共 642 題）",
+    "group": "⚡ 物理區",
+    "description": "收錄 4 個單元（共 709 題）",
     "color": "#2b7bba",
     "file": "phy_all.json",
-    "status": "active",
-    "group": "⚡ 物理區"
+    "status": "active"
   },
   {
     "id": "phy_e5",
     "title": "選修物理 V",
     "term": "115 學年度 · 選修物理",
-    "description": "收錄 4 個單元（共 525 題）",
+    "group": "⚡ 物理區",
+    "description": "收錄 4 個單元（共 607 題）",
     "color": "#1d6fa5",
     "file": "phy_e5.json",
-    "status": "active",
-    "group": "⚡ 物理區"
+    "status": "active"
   },
   {
     "id": "chem_e4",
     "title": "選修化學 IV",
     "term": "115 學年度 · 選修化學",
-    "description": "收錄 1 個單元（共 216 題）",
+    "group": "🧪 化學區",
+    "description": "收錄 1 個單元（共 239 題）",
     "color": "#7c4d9e",
     "file": "chem_e4.json",
-    "status": "active",
-    "group": "🧪 化學區"
+    "status": "active"
   },
   {
     "id": "chem_e5",
     "title": "選修化學 V",
     "term": "115 學年度 · 選修化學",
-    "description": "收錄 1 個單元（共 196 題）",
+    "group": "🧪 化學區",
+    "description": "收錄 1 個單元（共 237 題）",
     "color": "#6b3fa0",
     "file": "chem_e5.json",
-    "status": "active",
-    "group": "🧪 化學區"
+    "status": "active"
   },
   {
     "id": "bio_all",
     "title": "生物（全）",
     "term": "115 學年度 · 高一生物",
-    "description": "收錄 3 個單元（共 743 題）",
+    "group": "🧬 生物區",
+    "description": "收錄 3 個單元（共 801 題）",
     "color": "#1d6b5b",
     "file": "bio_all.json",
-    "status": "active",
-    "group": "🧬 生物區"
+    "status": "active"
   }
 ]
