@@ -175,6 +175,10 @@ mark.hl{background:var(--hl-bg);color:var(--hl-ink);font-weight:700;padding:0 3p
 /* Undo Toast */
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.22);display:flex;align-items:center;gap:12px;z-index:120;font-size:14px}
 .toast button{background:var(--accent-soft);color:var(--accent);border:0;font-weight:700;padding:4px 10px;border-radius:7px;font-size:13px}
+.inline-img{vertical-align:middle;max-height:76px;max-width:100%;margin:2px 4px;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.q-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;background:#fff}
+.q-table td,.q-table th{border:1px solid var(--line);padding:6px 10px;text-align:center;vertical-align:middle}
+.q-table tr:first-child{background:var(--chip);font-weight:600}
 
 @media (max-width:640px){
   .quiz-nav-bar{position:sticky;bottom:8px;background:var(--card);padding:8px;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);z-index:5}
@@ -1048,14 +1052,17 @@ function renderQuestion(){
   else if(q.scope === 'out') chips.push(`<span class="chip diff-hard">🚫 超範圍</span>`);
   $('qchips').innerHTML = chips.join('');
 
-  $('stem').innerHTML = formatRich(q.stem);
+  $('stem').innerHTML = formatRich(q.stem, q.imgs);
   renderMathIn($('stem'));
 
   const imgBox = $('imgs');
   imgBox.innerHTML = '';
-  if(q.imgs && q.imgs.length){
+  const usedStemImgs = new Set();
+  for(const m of (q.stem || '').matchAll(/\[\[IMG:(\d+)\]\]/g)) usedStemImgs.add(parseInt(m[1], 10));
+  const extraImgs = (q.imgs || []).filter((_, i)=>!usedStemImgs.has(i));
+  if(extraImgs.length){
     imgBox.classList.remove('hidden');
-    q.imgs.forEach(src=>{
+    extraImgs.forEach(src=>{
       const im = document.createElement('img');
       im.src = src;
       im.alt = '題目附圖（點擊放大）';
@@ -1263,7 +1270,7 @@ function renderAfter(q, st){
   (q.expls || []).forEach(ex=>{
     const div = document.createElement('div');
     div.className = 'expl';
-    div.innerHTML = `<div class="expl-title">【解析】</div>${formatRich(ex.text)}`;
+    div.innerHTML = `<div class="expl-title">【解析】</div>${formatRich(ex.text, q.explImgs)}`;
     wrap.appendChild(div);
   });
   if(q.aiExpl && q.aiExpl.trim()){
@@ -1272,10 +1279,15 @@ function renderAfter(q, st){
     aiDiv.innerHTML = `<div class="expl-title">【重點提醒】</div>${formatRich(q.aiExpl)}`;
     wrap.appendChild(aiDiv);
   }
-  if(q.explImgs && q.explImgs.length){
+  const usedExplImgs = new Set();
+  (q.expls || []).forEach(ex=>{
+    for(const m of (ex.text || '').matchAll(/\[\[IMG:(\d+)\]\]/g)) usedExplImgs.add(parseInt(m[1], 10));
+  });
+  const extraExplImgs = (q.explImgs || []).filter((_, i)=>!usedExplImgs.has(i));
+  if(extraExplImgs.length){
     const eImgs = document.createElement('div');
     eImgs.className = 'imgs';
-    q.explImgs.forEach(src=>{
+    extraExplImgs.forEach(src=>{
       const im = document.createElement('img');
       im.src = src;
       im.alt = '解析附圖（點擊放大）';
@@ -1319,7 +1331,18 @@ function showDone(){
 
 function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function formatRich(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<mark class="hl">$1</mark>'); }
+function formatRich(s, imgList){
+  let out = esc(s).replace(/\*\*(.+?)\*\*/g, '<mark class="hl">$1</mark>');
+  out = out.replace(/\[\[TBL\]\]/g, '<div style="overflow-x:auto"><table class="q-table">')
+           .replace(/\[\[\/TBL\]\]/g, '</table></div>')
+           .replace(/\[\[TR\]\]/g, '<tr>').replace(/\[\[\/TR\]\]/g, '</tr>')
+           .replace(/\[\[TD\]\]/g, '<td>').replace(/\[\[\/TD\]\]/g, '</td>');
+  out = out.replace(/\[\[IMG:(\d+)\]\]/g, (_, k)=>{
+    const src = imgList && imgList[parseInt(k, 10)];
+    return src ? `<img class="inline-img" src="${src}" alt="附圖" onclick="openZoom(this.src)">` : '<span class="sub">[圖]</span>';
+  });
+  return out;
+}
 
 // Navigation, Auth & Profile Listeners
 function goLobby(){
