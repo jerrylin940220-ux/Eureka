@@ -303,6 +303,12 @@ mark.hl{background:var(--hl-bg);color:var(--hl-ink);font-weight:700;padding:0 3p
         <label><input type="checkbox" id="optDiffMed" checked> 中</label>
         <label><input type="checkbox" id="optDiffHard" checked> 難</label>
       </div>
+      <div class="opts filter-group hidden" id="scopeFilterRow">
+        <span class="filter-label">範圍</span>
+        <label><input type="checkbox" id="optScopeIn" checked> 範圍內</label>
+        <label><input type="checkbox" id="optScopePartial" checked> 部分超範圍</label>
+        <label><input type="checkbox" id="optScopeOut"> 超範圍</label>
+      </div>
       <div class="row" style="margin-top:12px">
         <label>題數 <select id="optN"><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="0" selected>全部</option></select></label>
         <span class="spacer"></span>
@@ -848,6 +854,7 @@ function renderHome(){
   renderMathIn(list);
 
   const mbox = $('modes');
+  $('scopeFilterRow').classList.toggle('hidden', !BANK.some(q=>q.scope));
   mbox.innerHTML = '';
   MODES.forEach(m=>{
     const b = document.createElement('button');
@@ -879,6 +886,12 @@ function getPool(){
     if(diff === '易' && !useEasy) return false;
     if(diff === '中' && !useMed) return false;
     if(diff === '難' && !useHard) return false;
+
+    if(q.scope){
+      if(q.scope === 'in' && !$('optScopeIn').checked) return false;
+      if(q.scope === 'partial' && !$('optScopePartial').checked) return false;
+      if(q.scope === 'out' && !$('optScopeOut').checked) return false;
+    }
 
     if(mode === 'wrong' && !store.wrong[q.id]) return false;
     if(mode === 'star' && !store.star[q.id]) return false;
@@ -1007,6 +1020,9 @@ function renderQuestion(){
   if(q.qtype === 'multi') chips.push(`<span class="chip adapt">多選題</span>`);
   if(q.qtype === 'num') chips.push(`<span class="chip numq">填空題</span>`);
   if(q.qtype === 'open') chips.push(`<span class="chip numq">計算／問答</span>`);
+  if(q.scope === 'in') chips.push(`<span class="chip diff-easy">✅ 範圍內</span>`);
+  else if(q.scope === 'partial') chips.push(`<span class="chip diff-med">⚠️ 部分超範圍</span>`);
+  else if(q.scope === 'out') chips.push(`<span class="chip diff-hard">🚫 超範圍</span>`);
   $('qchips').innerHTML = chips.join('');
 
   $('stem').innerHTML = formatRich(q.stem);
@@ -1459,7 +1475,7 @@ $('toggleHabits').onclick = ()=>{
   else Object.keys(LECT).forEach(k=>openHabits.add(k));
   renderHome();
 };
-['optMcq','optMulti','optNum','optOpen','optDiffEasy','optDiffMed','optDiffHard'].forEach(id=>{ $(id).onchange = updatePoolInfo; });
+['optMcq','optMulti','optNum','optOpen','optDiffEasy','optDiffMed','optDiffHard','optScopeIn','optScopePartial','optScopeOut'].forEach(id=>{ $(id).onchange = updatePoolInfo; });
 $('start').onclick = ()=>startRound();
 $('reset').onclick = ()=>{
   if(confirm('確定要清除本科的所有作答紀錄、收藏、待問老師清單與筆記嗎？')){
