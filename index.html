@@ -1,0 +1,1502 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eureka! 數理刷題室</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+:root{
+  --bg:#faf9f5; --card:#ffffff; --ink:#1e293b; --muted:#64748b; --line:#e3e8ef;
+  --accent:#2b7bba; --accent-soft:#e8f3fc; --ok:#23865f; --ok-soft:#e6f6ee; --bad:#c53030; --bad-soft:#fdecec;
+  --warn:#b7791f; --warn-soft:#fef6e0; --chip:#eef4f9;
+  --ask:#0d9488; --ask-soft:#e6f7f5;
+  --ai-bg:#eef7fd; --ai-line:#bde0f7; --ai-ink:#1a4d75;
+  --hl-bg:#fff3b0; --hl-ink:#5c4200;
+  --shadow:0 2px 10px rgba(43,123,186,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.topbar{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 16px;position:sticky;top:0;z-index:10}
+.topbar-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;cursor:pointer;color:var(--accent);letter-spacing:.3px}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:23px;margin:4px 0 4px}
+.sub{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;transition:border-color .15s,background .15s,transform .08s}
+button:hover:not(:disabled){border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover:not(:disabled){background:#23679e;border-color:#23679e}
+button.ghost{background:transparent}
+button.sm{font-size:13px;padding:4px 10px;border-radius:8px}
+button:disabled{opacity:.45;cursor:default}
+
+/* Auth Gate & Modals */
+.auth-card{max-width:430px;margin:40px auto;padding:0;overflow:hidden}
+.auth-hero{padding:26px 24px 20px;background:linear-gradient(135deg,var(--accent-soft),#faf9f5);border-bottom:1px solid var(--line);text-align:center}
+.auth-badge{width:56px;height:56px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:inline-grid;place-items:center;font-size:28px;margin-bottom:10px}
+.auth-body{padding:22px 24px 24px}
+.pass-wrap{position:relative;margin:5px 0 10px}
+.pass-wrap input{margin:0 !important;padding-right:42px !important}
+.pass-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;padding:4px 8px;font-size:15px;color:var(--muted)}
+.auth-card input,.modal input[type=text],.modal input[type=email],.modal input[type=password],.modal select,.modal textarea{width:100%;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:5px 0 10px}
+.auth-card input:focus,.modal input:focus,.modal select:focus,.modal textarea:focus{outline:none;border-color:var(--accent)}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:20;padding:16px;overflow-y:auto}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:440px;width:100%;box-shadow:0 12px 32px rgba(15,23,42,.12);max-height:92vh;overflow-y:auto}
+
+/* Subject Lobby */
+.subj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.subj-card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:16px;padding:18px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,border-color .15s}
+.subj-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.subj-card.soon{opacity:.65;border-style:dashed;cursor:default}
+.subj-card.soon:hover{transform:none}
+.subj-title{font-size:18px;font-weight:700;margin:4px 0}
+.subj-term{font-size:12px;color:var(--muted)}
+
+/* Dashboard */
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.stat-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat-box .v{font-size:20px;font-weight:700;line-height:1.2}
+.stat-box .l{font-size:12px;color:var(--muted)}
+
+/* Search */
+.search-row{display:flex;gap:8px;align-items:center}
+.search-row input{flex:1;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.search-row input:focus{outline:none;border-color:var(--accent)}
+.search-res{max-height:240px;overflow-y:auto;margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.s-item{padding:8px;border-radius:8px;cursor:pointer;border-bottom:1px solid var(--line);font-size:14px}
+.s-item:hover{background:var(--accent-soft)}
+.s-item:last-child{border-bottom:0}
+
+/* Lecture list */
+.lect{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:10px 8px;border-top:1px solid var(--line);border-left:4px solid transparent;border-radius:6px}
+.lect:first-of-type{border-top:0}
+.lect .name{font-weight:600}
+.lect .meta{color:var(--muted);font-size:13px}
+.lect .num{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:5px}
+.bar>i{display:block;height:100%;background:var(--ok);transition:width .25s}
+.habit-wrap{grid-column:2/4;font-size:13px;color:var(--muted)}
+.habit-toggle{font-size:12px;color:var(--accent);background:none;border:0;padding:2px 0;cursor:pointer}
+.habit-body{margin-top:4px;line-height:1.5;background:var(--bg);padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px}
+.mode{text-align:left;padding:10px 12px}
+.mode b{display:block;font-size:14px}
+.mode span{font-size:12px;color:var(--muted)}
+.mode.on{border-color:var(--accent);background:var(--accent-soft)}
+.opts label{display:flex;gap:6px;align-items:center;margin:4px 14px 4px 0;font-size:14px;cursor:pointer}
+.filter-group{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.filter-label{font-size:13px;color:var(--muted);font-weight:600;margin-right:4px}
+
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--chip);color:var(--muted);margin:0 4px 4px 0}
+.chip.lec{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.chip.adapt{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.chip.numq{background:#ece6f8;color:#5a3d99;font-weight:600}
+.chip.diff-easy{background:var(--ok-soft);color:var(--ok);font-weight:500}
+.chip.diff-med{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.chip.diff-hard{background:var(--bad-soft);color:var(--bad);font-weight:500}
+
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;margin-top:8px}
+.nav-btn{padding:5px 0;font-size:13px;border-radius:7px;text-align:center;position:relative}
+.nav-btn.cur{border:2px solid var(--accent);font-weight:700}
+.nav-btn.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.nav-btn.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.nav-btn.filled{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.nav-btn.starred::after{content:'★';position:absolute;top:-5px;right:-3px;font-size:10px;color:#d49a00}
+.nav-btn.asked::before{content:'?';position:absolute;top:-5px;left:-3px;font-size:10px;font-weight:700;color:var(--ask);background:var(--ask-soft);border-radius:50%;width:13px;height:13px;line-height:13px}
+
+.qhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.stem{font-size:17px;margin:10px 0 14px;white-space:pre-wrap;line-height:1.75}
+.opt-row{display:flex;gap:6px;align-items:stretch;margin:8px 0}
+.opt{display:flex;gap:10px;flex:1;text-align:left;padding:12px 14px;border-radius:10px;line-height:1.55;align-items:center}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--chip);font-size:13px;font-weight:600}
+.opt .orig{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-left:8px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.ok .k{background:var(--ok);color:#fff}
+.opt.bad .k{background:var(--bad);color:#fff}
+.opt.elim{opacity:.45;border-style:dashed}
+.opt.elim > span:nth-child(2){text-decoration:line-through}
+.cat-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}
+.cat-btn{padding:4px 12px;border-radius:999px;font-size:13px;background:var(--bg)}
+.cat-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.imgs{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+.imgs img{max-width:100%;max-height:340px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.imgs img:hover{border-color:var(--accent)}
+#zoom{position:fixed;inset:0;background:rgba(15,23,42,.82);display:grid;place-items:center;z-index:200;padding:18px;cursor:zoom-out}
+#zoom.hidden{display:none}
+#zoom img{max-width:96vw;max-height:92vh;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.opt.elim .k{background:transparent;border:1.5px solid var(--bad);color:var(--bad)}
+.opt.elim .orig::before{content:'✕ 不選　';color:var(--bad)}
+.opt.elim.ok{opacity:.85}
+.elim-btn{flex:none;width:36px;padding:0;display:grid;place-items:center;color:var(--muted);font-size:14px;border-radius:10px}
+.elim-btn.on{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+
+.numbox{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.numbox input{font:inherit;font-size:18px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:180px}
+.numbox input:focus{outline:none;border-color:var(--accent)}
+.numbox input:disabled{opacity:.75}
+
+.verdict{font-weight:700;margin:8px 0;font-size:16px}
+.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+.expl-wrap{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.expl{white-space:pre-wrap;font-size:15px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;line-height:1.7}
+.expl-title{font-weight:700;font-size:13px;color:var(--muted);margin-bottom:4px}
+.ai-expl{white-space:pre-wrap;font-size:15px;background:var(--ai-bg);border:1px solid var(--ai-line);border-radius:12px;padding:12px 14px;line-height:1.7}
+.ai-expl .expl-title{color:var(--ai-ink)}
+mark.hl{background:var(--hl-bg);color:var(--hl-ink);font-weight:700;padding:0 3px;border-radius:4px}
+
+.note-box{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.note-box textarea{width:100%;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:58px}
+.note-box textarea:focus{outline:none;border-color:var(--accent)}
+
+.progress{height:5px;background:var(--chip);border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.progress>i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.kbd{font-size:12px;color:var(--muted);line-height:1.7}
+.kbd kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--card)}
+.big{font-size:40px;font-weight:700}
+.wronglist li{margin:8px 0;line-height:1.5}
+.hidden{display:none !important}
+
+.star{border:0;background:none;font-size:20px;padding:2px 6px;color:var(--muted);border-radius:8px}
+.star.on{color:#d49a00;background:#fff8db}
+.ask-btn{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
+.ask-btn.on{border-color:var(--ask);background:var(--ask-soft);color:var(--ask);font-weight:600}
+
+/* Undo Toast */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.22);display:flex;align-items:center;gap:12px;z-index:120;font-size:14px}
+.toast button{background:var(--accent-soft);color:var(--accent);border:0;font-weight:700;padding:4px 10px;border-radius:7px;font-size:13px}
+
+@media (max-width:640px){
+  .quiz-nav-bar{position:sticky;bottom:8px;background:var(--card);padding:8px;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);z-index:5}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="brand" id="brandBtn">💡 Eureka! 數理刷題室</span>
+    <button class="ghost sm hidden" id="backLobbyBtn">← 切換科目</button>
+    <span class="spacer"></span>
+    <button class="sm ghost hidden" id="profileBtn" title="修改暱稱或密碼"></button>
+    <button class="sm ghost hidden" id="logoutBtn">登出</button>
+  </div>
+</div>
+
+<!-- Profile Modal (Change Nickname / Password) -->
+<div class="modal-bg hidden" id="profileModal">
+  <div class="modal">
+    <h2 style="margin:0 0 6px">帳號設定</h2>
+    <div class="sub" id="profileEmail"></div>
+    <div style="margin-top:14px">
+      <label class="sub"><b>顯示名稱</b></label>
+      <input type="text" id="nickInput" placeholder="例如：小明">
+      <button type="button" class="sm primary" id="saveNickBtn">儲存名稱</button>
+    </div>
+    <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
+      <label class="sub"><b>修改登入密碼</b>（至少 6 碼）</label>
+      <input type="password" id="newPassInput" placeholder="輸入新密碼">
+      <button type="button" class="sm" id="savePassBtn">更新密碼</button>
+    </div>
+    <div id="profileMsg" class="sub" style="margin-top:10px;color:var(--ok)"></div>
+    <div class="row" style="margin-top:12px">
+      <span class="spacer"></span>
+      <button type="button" class="ghost" id="profileClose">關閉</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- Auth Gate -->
+  <div id="authGate" class="card auth-card hidden">
+    <div class="auth-hero">
+      <div class="auth-badge">💡</div>
+      <h1 style="margin:0 0 4px">Eureka! 數理刷題室</h1>
+      <div class="sub">發現盲點、即時解析、雲端同步學習進度</div>
+    </div>
+    <div class="auth-body">
+      <form id="loginForm">
+        <label class="sub">✉️ 學生帳號（Email）</label>
+        <input type="email" id="loginEmail" required placeholder="student@example.com" autocomplete="email">
+        <label class="sub">🔑 密碼</label>
+        <div class="pass-wrap">
+          <input type="password" id="loginPass" required placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="pass-eye" id="togglePassBtn" title="顯示／隱藏密碼">👁</button>
+        </div>
+        <div id="loginErr" class="sub" style="color:var(--bad);margin-bottom:8px;min-height:18px"></div>
+        <button type="submit" class="primary" id="loginSubmitBtn" style="width:100%;padding:11px;font-size:15px">登入開始刷題 →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Subject Lobby -->
+  <div id="lobby" class="hidden">
+    <h1>選擇刷題科目</h1>
+    <div class="sub">作答紀錄、收藏、「想問老師」清單與筆記皆自動同步至雲端；點擊右上角名字可修改名稱或密碼。</div>
+    <div id="lobbyMsg" class="card hidden"></div>
+    <div class="subj-grid" id="subjGrid"></div>
+  </div>
+
+  <!-- Subject Home -->
+  <div id="home" class="hidden">
+    <div class="row">
+      <div>
+        <h1 id="subjTitle">科目名稱</h1>
+        <div class="sub" id="subjSub"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><b>學習儀表板</b><span class="spacer"></span>
+        <button class="ghost sm" id="exportBtn">匯出備份</button>
+        <button class="ghost sm" id="importBtn">匯入備份</button>
+        <input type="file" id="importFile" accept=".json" class="hidden">
+        <button class="ghost sm" id="reset">清除紀錄</button>
+      </div>
+      <div class="bar" style="height:8px;margin-top:8px"><i id="dashBar" style="width:0%"></i></div>
+      <div class="dash" id="dash"></div>
+    </div>
+
+    <div class="card">
+      <div class="search-row">
+        <input type="search" id="searchInput" placeholder="搜尋題庫關鍵字（題幹、選項、解析或重點提醒）...">
+        <button class="sm" id="searchStart" disabled>只刷搜尋結果</button>
+      </div>
+      <div id="searchRes" class="search-res hidden"></div>
+    </div>
+
+    <div class="card">
+      <div class="row"><b>1. 選單元範圍</b><span class="spacer"></span>
+        <button class="ghost sm hidden" id="selCatOnly">只選目前分類</button>
+        <button class="ghost sm" id="toggleHabits">展開/收合全部重點</button>
+        <button class="ghost sm" id="selAll">全選</button>
+        <button class="ghost sm" id="selNone">全不選</button>
+      </div>
+      <div id="catBar" class="cat-bar hidden"></div>
+      <div id="lectList" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <b>2. 選刷題模式與篩選</b>
+      <div class="modes" id="modes" style="margin-top:8px"></div>
+      <div class="opts filter-group">
+        <span class="filter-label">題型</span>
+        <label><input type="checkbox" id="optMcq" checked> 單選題</label>
+        <label><input type="checkbox" id="optMulti" checked> 多選題</label>
+        <label><input type="checkbox" id="optNum" checked> 填空題</label>
+        <label><input type="checkbox" id="optShuffle" checked> 打亂選項順序</label>
+      </div>
+      <div class="opts filter-group">
+        <span class="filter-label">難易度</span>
+        <label><input type="checkbox" id="optDiffEasy" checked> 易</label>
+        <label><input type="checkbox" id="optDiffMed" checked> 中</label>
+        <label><input type="checkbox" id="optDiffHard" checked> 難</label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label>題數 <select id="optN"><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="0" selected>全部</option></select></label>
+        <span class="spacer"></span>
+        <span id="poolInfo" class="sub"></span>
+        <button class="primary" id="start">開始刷題</button>
+      </div>
+    </div>
+
+    <div class="kbd">快捷鍵：<kbd>1</kbd>–<kbd>5</kbd> 或 <kbd>A</kbd>–<kbd>E</kbd> 選擇選項，<kbd>Enter</kbd>／<kbd>空白鍵</kbd> 送出或下一題，<kbd>←</kbd>／<kbd>→</kbd> 切換上一題／下一題，<kbd>S</kbd> 收藏，<kbd>Q</kbd> 想問老師，<kbd>Esc</kbd> 回科目首頁。</div>
+  </div>
+
+  <!-- Quiz View -->
+  <div id="quiz" class="hidden">
+    <div class="row">
+      <button class="ghost sm" id="back">← 科目首頁</button>
+      <span id="qprogressText" class="sub"></span>
+      <button class="sm" id="navToggle">題號卡 ▾</button>
+      <span id="examTimer" class="chip hidden"></span>
+      <span class="spacer"></span>
+      <span id="score" class="sub"></span>
+      <button class="primary sm hidden" id="examFinish">交卷結算</button>
+    </div>
+    <div class="progress"><i id="prog"></i></div>
+    <div id="navPanel" class="card hidden" style="padding:12px">
+      <div class="sub" style="margin-bottom:4px">點擊題號快速跳轉（<span style="color:#d49a00">★</span> 收藏 · <span style="color:var(--ask)">?</span> 想問老師）：</div>
+      <div class="nav-grid" id="navGrid"></div>
+    </div>
+    <div class="card">
+      <div class="qhead">
+        <span id="qno"></span>
+        <span id="qsrc"></span>
+        <span class="spacer"></span>
+        <button class="ask-btn" id="askBtn" title="標記為上課想問老師的題目（Q）">🙋 想問老師</button>
+        <button class="star" id="star" title="收藏（S）">★</button>
+      </div>
+      <div id="qchips" style="margin-top:6px"></div>
+      <div class="stem" id="stem"></div>
+      <div id="imgs" class="imgs hidden"></div>
+      <div id="optsBox"></div>
+      <div id="numBox" class="numbox hidden">
+        <input type="text" id="numInput" inputmode="decimal" placeholder="輸入答案">
+        <span id="numUnit" class="sub"></span>
+      </div>
+      <div id="multiHint" class="sub hidden">多選題：選好後按 Enter 或「送出」。</div>
+      <div id="after" class="hidden">
+        <div class="verdict" id="verdict"></div>
+        <div class="expl-wrap" id="explWrap"></div>
+      </div>
+      <div class="note-box">
+        <button class="habit-toggle" id="noteToggle">📝 我的私人筆記 ▾</button>
+        <div id="noteArea" class="hidden" style="margin-top:6px">
+          <textarea id="noteInput" placeholder="只有你自己看得到的私人筆記（自動同步至雲端）..."></textarea>
+        </div>
+      </div>
+      <div class="row quiz-nav-bar" style="margin-top:16px">
+        <button id="prev" class="ghost">← 上一題</button>
+        <span class="spacer"></span>
+        <button id="submit" class="primary hidden">送出</button>
+        <button id="next" class="primary hidden">下一題 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done View -->
+  <div id="done" class="hidden">
+    <h1>這一輪結束</h1>
+    <div class="card"><div class="big" id="doneScore"></div><div class="sub" id="doneSub"></div></div>
+    <div class="card"><b>這輪答錯的題目</b><ol class="wronglist" id="doneWrong"></ol></div>
+    <div class="row" style="gap:10px">
+      <button class="primary" id="againWrong">只重刷這輪錯的</button>
+      <button id="reviewRound" class="ghost">回頭檢視本輪題目</button>
+      <button id="toHome">回科目首頁</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden">
+  <span id="toastText"></span>
+  <button type="button" id="toastUndoBtn">復原 Undo</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<div id="zoom" class="hidden"><img id="zoomImg" alt=""></div>
+
+<script>
+// ========== SUPABASE CONFIG ==========
+const SUPABASE_URL = 'https://sdxzfhmkdnqzwoqkqlxu.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_QiOMr891-Fe34D-yjEEH1A_5gG5Ha0C';
+// =====================================
+
+const LETTERS = ['A','B','C','D','E'];
+const MODES = [
+  {id:'seq', name:'全部依序', desc:'照單元順序即時作答'},
+  {id:'rnd', name:'隨機打亂', desc:'隨機抽選題目順序'},
+  {id:'study', name:'背題模式', desc:'直接顯示正解與雙層解析'},
+  {id:'exam', name:'模擬考模式', desc:'全部做完交卷才看成績與解析'},
+  {id:'wrong', name:'只刷錯題', desc:'針對曾答錯的題目'},
+  {id:'star', name:'只刷收藏', desc:'練習標記 ★ 的重要題目'},
+  {id:'ask', name:'🙋 只刷想問老師', desc:'上課要問老師的待解清單'},
+  {id:'unseen', name:'只刷未做過', desc:'尚未作答的新題目'}
+];
+
+let sb = null;
+let currentUser = null;
+let subjects = [];
+let lobbyLoaded = false;
+let currentSubject = null;
+let LECT = {};
+let BASE_BANK = [];
+let BANK = [];
+
+let store = {done:{}, wrong:{}, star:{}, ask:{}, notes:{}};
+let mode = 'seq';
+let selectedLecs = new Set();
+let openHabits = new Set();
+let activeCat = 'ALL';
+let round = [];
+let states = [];
+let idx = 0;
+let examSubmitted = false;
+let timerHandle = null;
+let examSeconds = 0;
+let searchMatches = [];
+let toastTimer = null;
+let undoHandler = null;
+
+const $ = id => document.getElementById(id);
+
+function renderMathIn(el){
+  if(!el || typeof renderMathInElement !== 'function') return;
+  try{
+    renderMathInElement(el, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ],
+      throwOnError: false
+    });
+  }catch(e){}
+}
+
+function showUndoToast(text, onUndo){
+  if(toastTimer) clearTimeout(toastTimer);
+  $('toastText').textContent = text;
+  undoHandler = onUndo;
+  $('toast').classList.remove('hidden');
+  toastTimer = setTimeout(()=>{
+    $('toast').classList.add('hidden');
+    undoHandler = null;
+  }, 5500);
+}
+$('toastUndoBtn').onclick = ()=>{
+  if(toastTimer) clearTimeout(toastTimer);
+  $('toast').classList.add('hidden');
+  if(undoHandler){ const fn = undoHandler; undoHandler = null; fn(); }
+};
+
+function getDisplayName(user){
+  if(!user) return '訪客';
+  return user.user_metadata?.display_name || user.email.split('@')[0];
+}
+
+function storeKey(){
+  const uid = currentUser ? currentUser.id : 'local';
+  return `eureka_${currentSubject.id}_${uid}`;
+}
+function loadLocalStore(){
+  try{
+    const d = JSON.parse(localStorage.getItem(storeKey()) || '{}');
+    return {done: d.done||{}, wrong: d.wrong||{}, star: d.star||{}, ask: d.ask||{}, notes: d.notes||{}};
+  }catch(e){ return {done:{}, wrong:{}, star:{}, ask:{}, notes:{}}; }
+}
+function saveStore(){
+  try{ localStorage.setItem(storeKey(), JSON.stringify(store)); }catch(e){}
+  if(sb && currentUser && currentSubject){
+    const payload = {
+      user_id: currentUser.id,
+      subject_id: currentSubject.id,
+      display_name: getDisplayName(currentUser),
+      data: store,
+      updated_at: new Date().toISOString()
+    };
+    sb.from('user_progress').upsert(payload).then(({ error })=>{
+      if(error){
+        const { display_name, ...legacy } = payload;
+        sb.from('user_progress').upsert(legacy).then(()=>{});
+      }
+    });
+  }
+}
+
+const IDLE_LIMIT_MS = 30 * 60 * 1000;
+const MAX_SESSION_MS = 12 * 60 * 60 * 1000;
+let lastTouchSync = 0;
+
+function markSessionActivity(force){
+  if(!currentUser) return;
+  const now = Date.now();
+  if(!force && now - lastTouchSync < 15000) return;
+  lastTouchSync = now;
+  try{
+    localStorage.setItem('eureka_last_act', String(now));
+    if(!localStorage.getItem('eureka_login_at')) localStorage.setItem('eureka_login_at', String(now));
+  }catch(e){}
+}
+
+async function checkSessionTimeout(){
+  if(!sb || !currentUser) return false;
+  try{
+    const now = Date.now();
+    const lastAct = parseInt(localStorage.getItem('eureka_last_act') || '0', 10);
+    const loginAt = parseInt(localStorage.getItem('eureka_login_at') || '0', 10);
+    let reason = '';
+    if(lastAct && now - lastAct > IDLE_LIMIT_MS){
+      reason = '因閒置超過 30 分鐘已自動登出，請重新登入。';
+    }else if(loginAt && now - loginAt > MAX_SESSION_MS){
+      reason = '登入已超過 12 小時，請重新驗證帳號密碼。';
+    }
+    if(reason){
+      localStorage.removeItem('eureka_last_act');
+      localStorage.removeItem('eureka_login_at');
+      currentUser = null;
+      await sb.auth.signOut();
+      handleAuthRoute();
+      $('loginErr').textContent = reason;
+      return true;
+    }
+    if(!lastAct || !loginAt) markSessionActivity(true);
+  }catch(e){}
+  return false;
+}
+
+['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev=>{
+  window.addEventListener(ev, ()=>markSessionActivity(false), { passive: true });
+});
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible') checkSessionTimeout();
+});
+setInterval(checkSessionTimeout, 30000);
+
+async function initAuth(){
+  if(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase){
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data } = await sb.auth.getSession();
+    currentUser = data?.session?.user || null;
+    if(currentUser && await checkSessionTimeout()) return;
+    markSessionActivity(true);
+    handleAuthRoute();
+    sb.auth.onAuthStateChange((ev, session)=>{
+      currentUser = session?.user || null;
+      if(ev === 'SIGNED_IN') markSessionActivity(true);
+      handleAuthRoute();
+    });
+  }else{
+    $('lobby').classList.remove('hidden');
+    initLobby();
+  }
+}
+
+function handleAuthRoute(){
+  if(sb && !currentUser){
+    stopTimer();
+    currentSubject = null;
+    $('authGate').classList.remove('hidden');
+    $('lobby').classList.add('hidden');
+    $('home').classList.add('hidden');
+    $('quiz').classList.add('hidden');
+    $('done').classList.add('hidden');
+    $('backLobbyBtn').classList.add('hidden');
+    $('profileBtn').classList.add('hidden');
+    $('logoutBtn').classList.add('hidden');
+  }else{
+    $('authGate').classList.add('hidden');
+    $('profileBtn').classList.remove('hidden');
+    $('profileBtn').textContent = `👤 ${getDisplayName(currentUser)} ⚙`;
+    $('logoutBtn').classList.remove('hidden');
+    if(!currentSubject){
+      $('lobby').classList.remove('hidden');
+      if(!lobbyLoaded) initLobby();
+    }
+  }
+}
+
+async function initLobby(){
+  try{
+    const res = await fetch('subjects.json', { cache: 'no-cache' });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    subjects = await res.json();
+    lobbyLoaded = true;
+    renderLobby();
+  }catch(e){
+    $('lobbyMsg').classList.remove('hidden');
+    $('lobbyMsg').innerHTML = `<b>無法載入科目清單</b><div class="sub" style="margin-top:4px">若你在電腦本機直接雙擊打開此檔，瀏覽器會限制讀取外部 JSON；請上傳至 <b>GitHub Pages</b> 後開啟網址，或在資料夾執行 <code>python3 -m http.server</code> 預覽。</div>`;
+  }
+}
+
+const SUBJECT_CACHE = {};
+const IMG_CACHE = {};
+const IMG_PROMISES = {};
+let currentImgFile = null;
+let isOpeningSubject = false;
+
+function renderLobby(){
+  const grid = $('subjGrid');
+  grid.innerHTML = '';
+  subjects.forEach(s=>{
+    const card = document.createElement('div');
+    card.className = 'subj-card' + (s.status === 'coming_soon' ? ' soon' : '');
+    card.style.borderTopColor = s.color || 'var(--accent)';
+    card.innerHTML = `
+      <div class="subj-term">${esc(s.term || '')}</div>
+      <div class="subj-title">${esc(s.title)}</div>
+      <div class="sub">${esc(s.description || '')}</div>
+    `;
+    if(s.status === 'active'){
+      card.onclick = ()=>openSubject(s, card);
+    }
+    grid.appendChild(card);
+  });
+}
+
+function attachImagesFromMap(questions, imgMap){
+  if(!imgMap || !questions) return;
+  questions.forEach(q=>{
+    const entry = imgMap[q.id];
+    if(entry){
+      if(entry.imgs) q.imgs = entry.imgs;
+      if(entry.explImgs) q.explImgs = entry.explImgs;
+    }
+  });
+}
+
+function ensureImagesLoaded(imgFile, questions){
+  if(!imgFile) return Promise.resolve();
+  if(IMG_CACHE[imgFile]){
+    attachImagesFromMap(questions, IMG_CACHE[imgFile]);
+    return Promise.resolve();
+  }
+  if(!IMG_PROMISES[imgFile]){
+    IMG_PROMISES[imgFile] = fetch(imgFile)
+      .then(r=>r.json())
+      .then(map=>{
+        IMG_CACHE[imgFile] = map;
+        attachImagesFromMap(questions, map);
+      })
+      .catch(e=>{
+        console.warn('圖片檔載入失敗:', e);
+        delete IMG_PROMISES[imgFile];
+      });
+  }
+  return IMG_PROMISES[imgFile].then(()=>attachImagesFromMap(questions, IMG_CACHE[imgFile]));
+}
+
+async function fetchPayloadCached(subj){
+  if(SUBJECT_CACHE[subj.id]) return SUBJECT_CACHE[subj.id];
+  const res = await fetch(subj.file, { cache: 'no-cache' });
+  const payload = await res.json();
+  SUBJECT_CACHE[subj.id] = payload;
+  return payload;
+}
+
+async function openSubject(subj, cardEl){
+  if(isOpeningSubject) return;
+  isOpeningSubject = true;
+  const descEl = cardEl ? cardEl.querySelector('.sub') : null;
+  const origDesc = descEl ? descEl.textContent : '';
+  if(descEl) descEl.textContent = '⏳ 正在載入題庫與雲端進度…';
+  try{
+    currentSubject = subj;
+    const [payload] = await Promise.all([
+      fetchPayloadCached(subj),
+      loadSubjectProgress()
+    ]);
+
+    LECT = payload.lectures;
+    BASE_BANK = payload.questions;
+    currentImgFile = payload.imgFile || null;
+    if(currentImgFile){
+      ensureImagesLoaded(currentImgFile, BASE_BANK);
+    }
+
+    selectedLecs = new Set(Object.keys(LECT));
+    openHabits = new Set();
+    activeCat = 'ALL';
+    BANK = [...BASE_BANK];
+
+    $('subjTitle').textContent = payload.title;
+    $('subjSub').textContent = payload.subtitle || '';
+    $('lobby').classList.add('hidden');
+    $('done').classList.add('hidden');
+    $('quiz').classList.add('hidden');
+    $('home').classList.remove('hidden');
+    $('backLobbyBtn').classList.remove('hidden');
+    renderHome();
+  }catch(e){
+    alert('載入科目失敗：' + (e.message || e));
+  }finally{
+    if(descEl) descEl.textContent = origDesc;
+    isOpeningSubject = false;
+  }
+}
+
+async function loadSubjectProgress(){
+  store = loadLocalStore();
+  if(sb && currentUser && currentSubject){
+    const { data } = await sb.from('user_progress')
+      .select('data')
+      .eq('user_id', currentUser.id)
+      .eq('subject_id', currentSubject.id)
+      .maybeSingle();
+    if(data?.data){
+      store = {
+        done: data.data.done || {},
+        wrong: data.data.wrong || {},
+        star: data.data.star || {},
+        ask: data.data.ask || {},
+        notes: data.data.notes || {}
+      };
+      try{ localStorage.setItem(storeKey(), JSON.stringify(store)); }catch(e){}
+    }
+  }
+  if(!$('home').classList.contains('hidden')) renderHome();
+}
+
+function renderHome(){
+  const total = BANK.length;
+  const doneCnt = BANK.filter(q=>store.done[q.id]).length;
+  const okCnt = BANK.filter(q=>store.done[q.id]?.ok).length;
+  const wrongCnt = BANK.filter(q=>store.wrong[q.id]).length;
+  const starCnt = BANK.filter(q=>store.star[q.id]).length;
+  const askCnt = BANK.filter(q=>store.ask[q.id]).length;
+  const acc = doneCnt ? Math.round(okCnt / doneCnt * 100) : 0;
+  const donePct = total ? Math.round(doneCnt / total * 100) : 0;
+  $('dashBar').style.width = `${donePct}%`;
+  $('dash').innerHTML = `
+    <div class="stat-box"><div class="v">${doneCnt} / ${total}</div><div class="l">總進度 (${donePct}%)</div></div>
+    <div class="stat-box"><div class="v">${acc}%</div><div class="l">累計答對率</div></div>
+    <div class="stat-box"><div class="v">${wrongCnt}</div><div class="l">待複習錯題</div></div>
+    <div class="stat-box"><div class="v">${starCnt}</div><div class="l">已收藏題目</div></div>
+    <div class="stat-box"><div class="v" style="color:var(--ask)">${askCnt}</div><div class="l">🙋 待問老師</div></div>
+  `;
+
+  const cats = [...new Set(Object.values(LECT).map(x=>x.category).filter(Boolean))];
+  const catBar = $('catBar');
+  if(cats.length > 0){
+    catBar.classList.remove('hidden');
+    catBar.innerHTML = '';
+    ['ALL', ...cats].forEach(c=>{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cat-btn' + (activeCat === c ? ' on' : '');
+      const cnt = c === 'ALL' ? Object.keys(LECT).length : Object.values(LECT).filter(x=>x.category===c).length;
+      b.textContent = (c === 'ALL' ? '全部類別' : c) + ` (${cnt})`;
+      b.onclick = ()=>{ activeCat = c; renderHome(); };
+      catBar.appendChild(b);
+    });
+    $('selCatOnly').classList.toggle('hidden', activeCat === 'ALL');
+  }else{
+    activeCat = 'ALL';
+    catBar.classList.add('hidden');
+    $('selCatOnly').classList.add('hidden');
+  }
+
+  const list = $('lectList');
+  list.innerHTML = '';
+  Object.entries(LECT).forEach(([k, info])=>{
+    if(activeCat !== 'ALL' && info.category !== activeCat) return;
+    const qs = BANK.filter(q=>q.lecs.includes(k));
+    const dCnt = qs.filter(q=>store.done[q.id]).length;
+    const oCnt = qs.filter(q=>store.done[q.id]?.ok).length;
+    const pct = qs.length ? Math.round(dCnt / qs.length * 100) : 0;
+    const isOpen = openHabits.has(k);
+    const row = document.createElement('div');
+    row.className = 'lect';
+    row.style.borderLeftColor = info.color || 'var(--accent)';
+    row.innerHTML = `
+      <input type="checkbox" ${selectedLecs.has(k)?'checked':''} data-lec="${k}">
+      <div>
+        <div class="name">${esc(info.name)}</div>
+        <div class="meta">${esc(info.teacher || '')}${info.date ? ' · ' + esc(info.date) : ''}</div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="num">${qs.length} 題<br><span style="font-size:12px">已做 ${dCnt}（對 ${oCnt}）</span></div>
+      ${info.habit ? `
+      <div class="habit-wrap">
+        <button class="habit-toggle" type="button">${isOpen ? '▾ 收合重點提醒' : '▸ 查看單元重點與提醒'}</button>
+        <div class="habit-body ${isOpen ? '' : 'hidden'}">${esc(info.habit)}</div>
+      </div>` : ''}
+    `;
+    row.querySelector('input').addEventListener('change', e=>{
+      if(e.target.checked) selectedLecs.add(k); else selectedLecs.delete(k);
+      updatePoolInfo();
+    });
+    const hBtn = row.querySelector('.habit-toggle');
+    if(hBtn){
+      hBtn.onclick = ()=>{
+        if(openHabits.has(k)) openHabits.delete(k); else openHabits.add(k);
+        renderHome();
+      };
+    }
+    list.appendChild(row);
+  });
+
+  const mbox = $('modes');
+  mbox.innerHTML = '';
+  MODES.forEach(m=>{
+    const b = document.createElement('button');
+    b.className = 'mode' + (mode===m.id ? ' on' : '');
+    b.innerHTML = `<b>${m.name}</b><span>${m.desc}</span>`;
+    b.onclick = ()=>{ mode = m.id; renderHome(); };
+    mbox.appendChild(b);
+  });
+  updatePoolInfo();
+}
+
+function getPool(){
+  const useMcq = $('optMcq').checked;
+  const useMulti = $('optMulti').checked;
+  const useNum = $('optNum').checked;
+  const useEasy = $('optDiffEasy').checked;
+  const useMed = $('optDiffMed').checked;
+  const useHard = $('optDiffHard').checked;
+
+  return BANK.filter(q=>{
+    if(!q.lecs.some(l=>selectedLecs.has(l))) return false;
+    if(q.qtype === 'mcq' && !useMcq) return false;
+    if(q.qtype === 'multi' && !useMulti) return false;
+    if(q.qtype === 'num' && !useNum) return false;
+
+    const diff = q.difficulty || '中';
+    if(diff === '易' && !useEasy) return false;
+    if(diff === '中' && !useMed) return false;
+    if(diff === '難' && !useHard) return false;
+
+    if(mode === 'wrong' && !store.wrong[q.id]) return false;
+    if(mode === 'star' && !store.star[q.id]) return false;
+    if(mode === 'ask' && !store.ask[q.id]) return false;
+    if(mode === 'unseen' && store.done[q.id]) return false;
+    return true;
+  });
+}
+
+function updatePoolInfo(){
+  const pool = getPool();
+  $('poolInfo').textContent = `符合條件：${pool.length} 題`;
+  $('start').disabled = pool.length === 0;
+}
+
+function startRound(customList, forcedMode){
+  let pool = customList ? [...customList] : getPool();
+  if(!pool.length) return;
+  const activeMode = forcedMode || mode;
+  if(!customList && activeMode === 'rnd') shuffleArr(pool);
+  const limit = parseInt($('optN').value, 10);
+  if(!customList && limit > 0 && pool.length > limit) pool = pool.slice(0, limit);
+
+  round = pool;
+  examSubmitted = false;
+  stopTimer();
+  examSeconds = 0;
+
+  const doShuffleOpts = $('optShuffle').checked && activeMode !== 'study';
+  states = round.map(q=>{
+    let order = q.opts ? q.opts.map((_, i)=>i) : [];
+    const lockShuffle = q.noShuffleOpts || (q.opts && q.opts.every(o=>/^\([A-E]\)|^圖|^選項/i.test(o.trim())));
+    if(doShuffleOpts && !lockShuffle && order.length > 1){
+      const lastOpt = q.opts[order.length - 1];
+      if(/以上皆|All of/i.test(lastOpt)){
+        const head = order.slice(0, -1);
+        shuffleArr(head);
+        order = [...head, order[order.length - 1]];
+      }else{
+        shuffleArr(order);
+      }
+    }
+    const isStudy = activeMode === 'study';
+    return {
+      order,
+      sel: isStudy && q.ans ? new Set(q.ans.map(a=>order.indexOf(a))) : new Set(),
+      elim: new Set(),
+      numVal: isStudy && q.numAns ? q.numAns[0] : '',
+      submitted: isStudy,
+      ok: isStudy
+    };
+  });
+
+  if(activeMode === 'exam'){
+    $('examFinish').classList.remove('hidden');
+    $('examTimer').classList.remove('hidden');
+    updateTimerText();
+    timerHandle = setInterval(()=>{ examSeconds++; updateTimerText(); }, 1000);
+  }else{
+    $('examFinish').classList.add('hidden');
+    $('examTimer').classList.add('hidden');
+  }
+
+  idx = 0;
+  $('home').classList.add('hidden');
+  $('done').classList.add('hidden');
+  $('quiz').classList.remove('hidden');
+  renderQuestion();
+}
+
+function stopTimer(){ if(timerHandle){ clearInterval(timerHandle); timerHandle = null; } }
+function updateTimerText(){
+  const m = String(Math.floor(examSeconds / 60)).padStart(2,'0');
+  const s = String(examSeconds % 60).padStart(2,'0');
+  $('examTimer').textContent = `⏱ ${m}:${s}`;
+}
+
+function renderNavGrid(){
+  const grid = $('navGrid');
+  grid.innerHTML = '';
+  round.forEach((q, i)=>{
+    const st = states[i];
+    const b = document.createElement('button');
+    b.className = 'nav-btn';
+    if(i === idx) b.classList.add('cur');
+    if(st.submitted) b.classList.add(st.ok ? 'ok' : 'bad');
+    else if(st.sel.size > 0 || (st.numVal && st.numVal.trim())) b.classList.add('filled');
+    if(store.star[q.id]) b.classList.add('starred');
+    if(store.ask[q.id]) b.classList.add('asked');
+    b.textContent = i + 1;
+    b.onclick = ()=>{ idx = i; renderQuestion(); };
+    grid.appendChild(b);
+  });
+}
+
+function renderQuestion(){
+  const q = round[idx];
+  const st = states[idx];
+  const isExam = mode === 'exam' && !examSubmitted;
+  const answeredCnt = states.filter(s=>s.submitted).length;
+  const okCnt = states.filter(s=>s.submitted && s.ok).length;
+
+  $('qprogressText').textContent = `第 ${idx + 1} / ${round.length} 題`;
+  if(isExam){
+    const filledCnt = states.filter(s=>s.sel.size > 0 || (s.numVal && s.numVal.trim())).length;
+    $('score').textContent = `模擬考中 · 已填 ${filledCnt}/${round.length}`;
+  }else if(mode === 'study'){
+    $('score').textContent = `背題模式`;
+  }else{
+    $('score').textContent = answeredCnt ? `已答 ${answeredCnt} 題 · 對 ${okCnt}（${Math.round(okCnt/answeredCnt*100)}%）` : '尚未作答';
+  }
+  $('prog').style.width = `${Math.round((idx + 1) / round.length * 100)}%`;
+
+  $('qno').textContent = q.years && q.years.length ? `[${q.years.join(' / ')}]` : '';
+  $('qsrc').textContent = q.src || '';
+  $('star').classList.toggle('on', !!store.star[q.id]);
+  $('askBtn').classList.toggle('on', !!store.ask[q.id]);
+  $('askBtn').textContent = store.ask[q.id] ? '🙋 已加入待問' : '🙋 想問老師';
+
+  const chips = [];
+  q.lecs.forEach(l=>chips.push(`<span class="chip lec">${esc(LECT[l]?.name || l)}</span>`));
+  if(q.difficulty){
+    const dCls = q.difficulty === '易' ? 'diff-easy' : (q.difficulty === '難' ? 'diff-hard' : 'diff-med');
+    chips.push(`<span class="chip ${dCls}">難易度：${esc(q.difficulty)}</span>`);
+  }
+  if(q.qtype === 'multi') chips.push(`<span class="chip adapt">多選題</span>`);
+  if(q.qtype === 'num') chips.push(`<span class="chip numq">填空題</span>`);
+  $('qchips').innerHTML = chips.join('');
+
+  $('stem').innerHTML = formatRich(q.stem);
+  renderMathIn($('stem'));
+
+  const imgBox = $('imgs');
+  imgBox.innerHTML = '';
+  if(q.imgs && q.imgs.length){
+    imgBox.classList.remove('hidden');
+    q.imgs.forEach(src=>{
+      const im = document.createElement('img');
+      im.src = src;
+      im.alt = '題目附圖（點擊放大）';
+      im.onclick = ()=>openZoom(src);
+      imgBox.appendChild(im);
+    });
+  }else if(q.hasImg && currentImgFile && !IMG_CACHE[currentImgFile]){
+    imgBox.classList.remove('hidden');
+    imgBox.innerHTML = '<span class="sub">🖼️ 圖片載入中…</span>';
+    ensureImagesLoaded(currentImgFile, BASE_BANK).then(()=>{
+      if(round[idx]?.id === q.id) renderQuestion();
+    });
+  }else{
+    imgBox.classList.add('hidden');
+  }
+
+  const obox = $('optsBox');
+  const nbox = $('numBox');
+  obox.innerHTML = '';
+  $('multiHint').classList.toggle('hidden', q.qtype !== 'multi' || st.submitted || isExam);
+
+  if(q.qtype === 'num'){
+    obox.classList.add('hidden');
+    nbox.classList.remove('hidden');
+    const inp = $('numInput');
+    inp.value = st.numVal;
+    inp.disabled = st.submitted;
+    $('numUnit').textContent = q.unitLabel || '';
+    if(!st.submitted) setTimeout(()=>inp.focus(), 30);
+  }else{
+    nbox.classList.add('hidden');
+    obox.classList.remove('hidden');
+    st.order.forEach((origIdx, dispIdx)=>{
+      const row = document.createElement('div');
+      row.className = 'opt-row';
+      const b = document.createElement('button');
+      b.className = 'opt';
+      if(st.elim.has(dispIdx)) b.classList.add('elim');
+      if(st.sel.has(dispIdx)) b.classList.add('sel');
+      if(st.submitted){
+        const isCorrect = q.ans.includes(origIdx);
+        const isPicked = st.sel.has(dispIdx);
+        if(isCorrect) b.classList.add('ok');
+        else if(isPicked) b.classList.add('bad');
+      }
+      b.innerHTML = `<span class="k">${LETTERS[dispIdx]}</span><span>${esc(q.opts[origIdx])}</span><span class="orig">${st.order.some((v,i)=>v!==i) ? '原 '+LETTERS[origIdx] : ''}</span>`;
+      b.onclick = ()=>onOptionClick(dispIdx);
+      b.oncontextmenu = e=>{ e.preventDefault(); toggleElim(dispIdx); };
+
+      const eb = document.createElement('button');
+      eb.className = 'elim-btn' + (st.elim.has(dispIdx) ? ' on' : '');
+      eb.title = '劃掉排除此選項';
+      eb.textContent = '✕';
+      eb.disabled = st.submitted;
+      eb.onclick = ()=>toggleElim(dispIdx);
+
+      row.appendChild(b);
+      row.appendChild(eb);
+      obox.appendChild(row);
+    });
+    renderMathIn(obox);
+  }
+
+  const savedNote = store.notes[q.id] || '';
+  $('noteInput').value = savedNote;
+  $('noteToggle').textContent = savedNote.trim() ? '📝 我的私人筆記（已紀錄）▾' : '📝 我的私人筆記 ▾';
+
+  $('prev').disabled = idx === 0;
+  if(st.submitted){
+    $('submit').classList.add('hidden');
+    $('next').classList.remove('hidden');
+    $('next').textContent = idx === round.length - 1 ? '完成本輪 →' : '下一題 →';
+    renderAfter(q, st);
+  }else{
+    $('after').classList.add('hidden');
+    if(isExam){
+      $('submit').classList.add('hidden');
+      $('next').classList.remove('hidden');
+      $('next').textContent = idx === round.length - 1 ? '最後一題（可交卷）' : '下一題 →';
+    }else{
+      $('next').classList.add('hidden');
+      $('submit').classList.toggle('hidden', q.qtype === 'mcq');
+    }
+  }
+  renderNavGrid();
+}
+
+function toggleElim(dispIdx){
+  const st = states[idx];
+  if(st.submitted) return;
+  if(st.elim.has(dispIdx)) st.elim.delete(dispIdx);
+  else{ st.elim.add(dispIdx); st.sel.delete(dispIdx); }
+  renderQuestion();
+}
+
+function onOptionClick(dispIdx){
+  const q = round[idx];
+  const st = states[idx];
+  if(st.submitted || st.elim.has(dispIdx)) return;
+  if(mode === 'exam' && !examSubmitted){
+    if(q.qtype === 'mcq'){ st.sel.clear(); st.sel.add(dispIdx); }
+    else{ if(st.sel.has(dispIdx)) st.sel.delete(dispIdx); else st.sel.add(dispIdx); }
+    renderQuestion();
+    return;
+  }
+  if(q.qtype === 'mcq'){
+    st.sel.clear(); st.sel.add(dispIdx); submitCurrent();
+  }else{
+    if(st.sel.has(dispIdx)) st.sel.delete(dispIdx); else st.sel.add(dispIdx);
+    renderQuestion();
+  }
+}
+
+function gradeState(q, st){
+  if(q.qtype === 'num'){
+    const raw = (st.numVal || '').trim();
+    if(!raw) return false;
+    const norm = raw.replace(/[%％\s]/g, '');
+    return q.numAns.some(a => norm === a || parseFloat(norm) === parseFloat(a));
+  }else{
+    if(st.sel.size === 0) return false;
+    const pickedOrig = [...st.sel].map(d => st.order[d]).sort((a,b)=>a-b);
+    const ansSorted = [...q.ans].sort((a,b)=>a-b);
+    return pickedOrig.length === ansSorted.length && pickedOrig.every((v,i)=>v === ansSorted[i]);
+  }
+}
+
+function submitCurrent(){
+  const q = round[idx];
+  const st = states[idx];
+  if(st.submitted) return;
+  if(q.qtype === 'num'){
+    const raw = $('numInput').value.trim();
+    if(!raw) return;
+    st.numVal = raw;
+  }else if(st.sel.size === 0) return;
+  st.ok = gradeState(q, st);
+  st.submitted = true;
+  store.done[q.id] = {ok: st.ok};
+  if(st.ok) delete store.wrong[q.id]; else store.wrong[q.id] = true;
+  saveStore();
+  renderQuestion();
+}
+
+function finishExam(){
+  stopTimer();
+  examSubmitted = true;
+  $('examFinish').classList.add('hidden');
+  round.forEach((q, i)=>{
+    const st = states[i];
+    st.ok = gradeState(q, st);
+    st.submitted = true;
+    store.done[q.id] = {ok: st.ok};
+    if(st.ok) delete store.wrong[q.id]; else store.wrong[q.id] = true;
+  });
+  saveStore();
+  showDone();
+}
+
+function renderAfter(q, st){
+  $('after').classList.remove('hidden');
+  const v = $('verdict');
+  if(mode === 'study'){
+    v.className = 'verdict ok';
+    if(q.qtype === 'num') v.textContent = `📖 正確答案：${q.numAns[0]} ${q.unitLabel || ''}`;
+    else{
+      const ansLetters = st.order.map((origIdx, dispIdx)=> q.ans.includes(origIdx) ? LETTERS[dispIdx] : null).filter(Boolean).join('、');
+      v.textContent = `📖 正確答案：${ansLetters}`;
+    }
+  }else{
+    v.className = 'verdict ' + (st.ok ? 'ok' : 'bad');
+    if(q.qtype === 'num') v.textContent = st.ok ? '✓ 答對了！' : `✗ 答錯了，正確答案：${q.numAns[0]} ${q.unitLabel || ''}`;
+    else{
+      const correctDisp = st.order.map((origIdx, dispIdx)=> q.ans.includes(origIdx) ? LETTERS[dispIdx] : null).filter(Boolean).join('、');
+      v.textContent = st.ok ? '✓ 答對了！' : `✗ 答錯了，正確答案：${correctDisp}`;
+    }
+  }
+
+  const wrap = $('explWrap');
+  wrap.innerHTML = '';
+  (q.expls || []).forEach(ex=>{
+    const div = document.createElement('div');
+    div.className = 'expl';
+    div.innerHTML = `<div class="expl-title">【解析】</div>${formatRich(ex.text)}`;
+    wrap.appendChild(div);
+  });
+  if(q.aiExpl && q.aiExpl.trim()){
+    const aiDiv = document.createElement('div');
+    aiDiv.className = 'ai-expl';
+    aiDiv.innerHTML = `<div class="expl-title">【重點提醒】</div>${formatRich(q.aiExpl)}`;
+    wrap.appendChild(aiDiv);
+  }
+  if(q.explImgs && q.explImgs.length){
+    const eImgs = document.createElement('div');
+    eImgs.className = 'imgs';
+    q.explImgs.forEach(src=>{
+      const im = document.createElement('img');
+      im.src = src;
+      im.alt = '解析附圖（點擊放大）';
+      im.onclick = ()=>openZoom(src);
+      eImgs.appendChild(im);
+    });
+    wrap.appendChild(eImgs);
+  }
+  renderMathIn(wrap);
+}
+
+function goPrev(){ if(idx > 0){ idx--; renderQuestion(); } }
+function goNext(){
+  if(idx < round.length - 1){ idx++; renderQuestion(); }
+  else if(mode !== 'exam' || examSubmitted) showDone();
+}
+
+function showDone(){
+  stopTimer();
+  $('quiz').classList.add('hidden');
+  $('done').classList.remove('hidden');
+  const answered = states.filter(s=>s.submitted);
+  const okCnt = answered.filter(s=>s.ok).length;
+  const pct = answered.length ? Math.round(okCnt / answered.length * 100) : 0;
+  $('doneScore').textContent = `${okCnt} / ${round.length}（${pct}%）`;
+  const timeInfo = examSeconds ? `｜耗時 ${Math.floor(examSeconds/60)} 分 ${examSeconds%60} 秒` : '';
+  $('doneSub').textContent = `已作答 ${answered.length} 題，答對 ${okCnt} 題${timeInfo}`;
+
+  const wlist = $('doneWrong');
+  wlist.innerHTML = '';
+  const wrongQs = round.filter((_, i)=> states[i].submitted && !states[i].ok);
+  $('againWrong').disabled = wrongQs.length === 0;
+  if(wrongQs.length === 0) wlist.innerHTML = '<li>太棒了，這輪沒有答錯的題目！</li>';
+  else wrongQs.forEach(q=>{
+    const li = document.createElement('li');
+    li.textContent = `[${q.lecs.map(l=>LECT[l]?.name || l).join(' / ')}] ${q.stem}`;
+    wlist.appendChild(li);
+  });
+  renderMathIn(wlist);
+}
+
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function formatRich(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, '<mark class="hl">$1</mark>'); }
+
+// Navigation, Auth & Profile Listeners
+function goLobby(){
+  if(sb && !currentUser) return;
+  stopTimer();
+  currentSubject = null;
+  $('home').classList.add('hidden');
+  $('quiz').classList.add('hidden');
+  $('done').classList.add('hidden');
+  $('backLobbyBtn').classList.add('hidden');
+  $('lobby').classList.remove('hidden');
+}
+$('brandBtn').onclick = goLobby;
+$('backLobbyBtn').onclick = goLobby;
+$('logoutBtn').onclick = async ()=>{
+  try{ localStorage.removeItem('eureka_last_act'); localStorage.removeItem('eureka_login_at'); }catch(e){}
+  if(sb) await sb.auth.signOut();
+};
+$('togglePassBtn').onclick = ()=>{
+  const p = $('loginPass');
+  const show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  $('togglePassBtn').textContent = show ? '🙈' : '👁';
+};
+let loginFailCount = 0;
+let loginLockUntil = 0;
+
+$('loginForm').onsubmit = async e=>{
+  e.preventDefault();
+  const nowMs = Date.now();
+  if(nowMs < loginLockUntil){
+    const sec = Math.ceil((loginLockUntil - nowMs) / 1000);
+    $('loginErr').textContent = `錯誤次數過多，請等待 ${sec} 秒後再試。`;
+    return;
+  }
+  $('loginErr').textContent = '';
+  $('loginSubmitBtn').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({
+    email: $('loginEmail').value.trim(),
+    password: $('loginPass').value
+  });
+  $('loginSubmitBtn').disabled = false;
+  if(error){
+    loginFailCount++;
+    if(loginFailCount >= 5){
+      loginLockUntil = Date.now() + 60000;
+      loginFailCount = 0;
+      $('loginErr').textContent = '連續登入失敗 5 次，為保護帳號已鎖定 60 秒。';
+    }else{
+      $('loginErr').textContent = `登入失敗（請確認帳號密碼是否正確，剩餘 ${5 - loginFailCount} 次嘗試）：` + error.message;
+    }
+  }else{
+    loginFailCount = 0;
+    loginLockUntil = 0;
+    try{
+      const now = String(Date.now());
+      localStorage.setItem('eureka_login_at', now);
+      localStorage.setItem('eureka_last_act', now);
+    }catch(e){}
+  }
+};
+
+$('profileBtn').onclick = ()=>{
+  if(!currentUser) return;
+  $('profileEmail').textContent = `登入信箱：${currentUser.email}`;
+  $('nickInput').value = getDisplayName(currentUser);
+  $('newPassInput').value = '';
+  $('profileMsg').textContent = '';
+  $('profileModal').classList.remove('hidden');
+};
+$('profileClose').onclick = ()=>$('profileModal').classList.add('hidden');
+$('saveNickBtn').onclick = async ()=>{
+  const name = $('nickInput').value.trim();
+  if(!name) return;
+  $('saveNickBtn').disabled = true;
+  const { data, error } = await sb.auth.updateUser({ data: { display_name: name } });
+  if(error){
+    $('saveNickBtn').disabled = false;
+    $('profileMsg').style.color = 'var(--bad)';
+    $('profileMsg').textContent = '更新失敗：' + error.message;
+    return;
+  }
+  currentUser = data.user;
+  $('profileBtn').textContent = `👤 ${getDisplayName(currentUser)} ⚙`;
+  sb.from('user_progress').update({ display_name: name }).eq('user_id', currentUser.id).then(()=>{});
+  $('saveNickBtn').disabled = false;
+  $('profileMsg').style.color = 'var(--ok)';
+  $('profileMsg').textContent = '✓ 名稱已更新！';
+};
+$('savePassBtn').onclick = async ()=>{
+  const pw = $('newPassInput').value;
+  if(pw.length < 6){
+    $('profileMsg').style.color = 'var(--bad)';
+    $('profileMsg').textContent = '密碼長度至少需要 6 個字元。';
+    return;
+  }
+  const { error } = await sb.auth.updateUser({ password: pw });
+  if(error){ $('profileMsg').style.color = 'var(--bad)'; $('profileMsg').textContent = '更新失敗：' + error.message; }
+  else{
+    $('newPassInput').value = '';
+    $('profileMsg').style.color = 'var(--ok)';
+    $('profileMsg').textContent = '✓ 密碼已成功更新！';
+  }
+};
+
+// Search, Export/Import, Quiz controls
+$('searchInput').addEventListener('input', e=>{
+  const kw = e.target.value.trim().toLowerCase();
+  const box = $('searchRes');
+  if(!kw){ searchMatches = []; box.classList.add('hidden'); $('searchStart').disabled = true; return; }
+  searchMatches = BANK.filter(q=>[q.stem, ...(q.opts||[]), ...(q.expls||[]).map(x=>x.text), q.aiExpl, q.src].join('\n').toLowerCase().includes(kw));
+  $('searchStart').disabled = searchMatches.length === 0;
+  box.classList.remove('hidden');
+  if(searchMatches.length === 0) box.innerHTML = '<div class="sub" style="padding:8px">找不到符合的題目</div>';
+  else{
+    box.innerHTML = '';
+    searchMatches.slice(0, 30).forEach(q=>{
+      const div = document.createElement('div');
+      div.className = 's-item';
+      div.innerHTML = `<b>[${esc(q.lecs.map(l=>LECT[l]?.name || l).join(' / '))}]</b> ${esc(q.stem.slice(0, 90))}${q.stem.length>90?'…':''}`;
+      div.onclick = ()=>startRound([q], 'study');
+      box.appendChild(div);
+    });
+  }
+});
+$('searchStart').onclick = ()=>{ if(searchMatches.length) startRound(searchMatches, 'seq'); };
+
+$('exportBtn').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(store, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${currentSubject.id}_刷題紀錄.json`;
+  a.click();
+};
+$('importBtn').onclick = ()=>$('importFile').click();
+$('importFile').onchange = e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      store = {done: d.done||{}, wrong: d.wrong||{}, star: d.star||{}, ask: d.ask||{}, notes: d.notes||{}};
+      saveStore(); renderHome(); alert('紀錄匯入成功！');
+    }catch(err){ alert('檔案格式錯誤，無法匯入。'); }
+  };
+  r.readAsText(f);
+};
+
+function openZoom(src){
+  $('zoomImg').src = src;
+  $('zoom').classList.remove('hidden');
+}
+$('zoom').onclick = ()=>$('zoom').classList.add('hidden');
+
+$('selAll').onclick = ()=>{
+  Object.entries(LECT).forEach(([k, info])=>{
+    if(activeCat === 'ALL' || info.category === activeCat) selectedLecs.add(k);
+  });
+  renderHome();
+};
+$('selNone').onclick = ()=>{
+  if(activeCat === 'ALL'){ selectedLecs.clear(); }
+  else{
+    Object.entries(LECT).forEach(([k, info])=>{
+      if(info.category === activeCat) selectedLecs.delete(k);
+    });
+  }
+  renderHome();
+};
+$('selCatOnly').onclick = ()=>{
+  if(activeCat === 'ALL') return;
+  selectedLecs.clear();
+  Object.entries(LECT).forEach(([k, info])=>{
+    if(info.category === activeCat) selectedLecs.add(k);
+  });
+  renderHome();
+};
+$('toggleHabits').onclick = ()=>{
+  if(openHabits.size === Object.keys(LECT).length) openHabits.clear();
+  else Object.keys(LECT).forEach(k=>openHabits.add(k));
+  renderHome();
+};
+['optMcq','optMulti','optNum','optDiffEasy','optDiffMed','optDiffHard'].forEach(id=>{ $(id).onchange = updatePoolInfo; });
+$('start').onclick = ()=>startRound();
+$('reset').onclick = ()=>{
+  if(confirm('確定要清除本科的所有作答紀錄、收藏、待問老師清單與筆記嗎？')){
+    store = {done:{}, wrong:{}, star:{}, ask:{}, notes:{}};
+    saveStore(); renderHome();
+  }
+};
+$('back').onclick = ()=>{ stopTimer(); $('quiz').classList.add('hidden'); $('home').classList.remove('hidden'); renderHome(); };
+$('toHome').onclick = ()=>{ stopTimer(); $('done').classList.add('hidden'); $('home').classList.remove('hidden'); renderHome(); };
+$('reviewRound').onclick = ()=>{ $('done').classList.add('hidden'); $('quiz').classList.remove('hidden'); renderQuestion(); };
+$('againWrong').onclick = ()=>{
+  const wrongQs = round.filter((_, i)=> states[i].submitted && !states[i].ok);
+  if(wrongQs.length) startRound(wrongQs, 'seq');
+};
+$('star').onclick = ()=>{
+  const q = round[idx];
+  if(store.star[q.id]) delete store.star[q.id]; else store.star[q.id] = true;
+  saveStore();
+  $('star').classList.toggle('on', !!store.star[q.id]);
+  renderNavGrid();
+};
+$('askBtn').onclick = ()=>{
+  const q = round[idx];
+  const qid = q.id;
+  if(store.ask[qid]){
+    delete store.ask[qid];
+    saveStore();
+    $('askBtn').classList.remove('on');
+    $('askBtn').textContent = '🙋 想問老師';
+    renderNavGrid();
+    showUndoToast('已從「想問老師」移除', ()=>{
+      store.ask[qid] = true;
+      saveStore();
+      if(round[idx]?.id === qid){
+        $('askBtn').classList.add('on');
+        $('askBtn').textContent = '🙋 已加入待問';
+      }
+      renderNavGrid();
+    });
+  }else{
+    store.ask[qid] = true;
+    saveStore();
+    $('askBtn').classList.add('on');
+    $('askBtn').textContent = '🙋 已加入待問';
+    renderNavGrid();
+  }
+};
+$('navToggle').onclick = ()=>$('navPanel').classList.toggle('hidden');
+$('noteToggle').onclick = ()=>$('noteArea').classList.toggle('hidden');
+$('noteInput').addEventListener('input', e=>{
+  const q = round[idx];
+  const val = e.target.value;
+  if(val.trim()) store.notes[q.id] = val; else delete store.notes[q.id];
+  saveStore();
+});
+$('numInput').addEventListener('input', e=>{
+  if(mode === 'exam' && !examSubmitted){ states[idx].numVal = e.target.value; renderNavGrid(); }
+});
+$('numInput').addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    if(mode === 'exam' && !examSubmitted) goNext();
+    else if(states[idx].submitted) goNext();
+    else submitCurrent();
+  }
+});
+$('prev').onclick = goPrev;
+$('submit').onclick = submitCurrent;
+$('next').onclick = goNext;
+$('examFinish').onclick = ()=>{
+  const unfilled = states.filter(s=>s.sel.size===0 && !(s.numVal && s.numVal.trim())).length;
+  if(unfilled === 0 || confirm(`還有 ${unfilled} 題未填答，確定要現在交卷結算嗎？`)) finishExam();
+};
+
+document.addEventListener('keydown', e=>{
+  if($('quiz').classList.contains('hidden')) return;
+  const activeTag = document.activeElement?.tagName;
+  const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+  if(e.key === 'Escape'){
+    if(!$('zoom').classList.contains('hidden')){ $('zoom').classList.add('hidden'); return; }
+    $('back').click(); return;
+  }
+  if(e.key === 'ArrowLeft' && !isTyping){ e.preventDefault(); goPrev(); return; }
+  if(e.key === 'ArrowRight' && !isTyping){ e.preventDefault(); goNext(); return; }
+  if(isTyping) return;
+  const q = round[idx], st = states[idx], k = e.key.toUpperCase();
+  if(k === 'S'){ $('star').click(); return; }
+  if(k === 'Q'){ $('askBtn').click(); return; }
+  if(e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
+    if(st.submitted || (mode === 'exam' && !examSubmitted)) goNext(); else submitCurrent();
+    return;
+  }
+  if(q.qtype !== 'num'){
+    let di = -1;
+    if(e.key >= '1' && e.key <= '5') di = parseInt(e.key, 10) - 1;
+    else if(LETTERS.includes(k)) di = LETTERS.indexOf(k);
+    if(di >= 0 && di < st.order.length) onOptionClick(di);
+  }
+});
+
+initAuth();
+</script>
+</body>
+</html>
